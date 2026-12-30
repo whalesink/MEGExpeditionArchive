@@ -1,0 +1,262 @@
+[
+  {
+    "Id": "Level0",
+    "Title": "Level 0",
+    "Display": "Level 0"
+  },
+  {
+    "Id": "TopFloor",
+    "Title": "Level 1 - Habitable Zone (1)",
+    "Display": "Habitable Zone"
+  },
+  {
+    "Id": "MiddleFloor",
+    "Title": "Level 1 - Habitable Zone (2)",
+    "Display": "Habitable Zone"
+  },
+  {
+    "Id": "GarageLevel2",
+    "Title": "Level 1 - Habitable Zone (3)",
+    "Display": "Habitable Zone"
+  },
+  {
+    "Id": "BottomFloor",
+    "Title": "Level 1 - Habitable Zone (4)",
+    "Display": "Habitable Zone"
+  },
+  {
+    "Id": "TheHub",
+    "Title": "The Hub",
+    "Display": "The Hub"
+  },
+  {
+    "Id": "Pipes1",
+    "Title": "Level 2 - Pipe Dreams",
+    "Display": "Pipe Dreams"
+  },
+  {
+    "Id": "ElectricalStation",
+    "Title": "Level 3 - Electrical Station",
+    "Display": "Electrical Station"
+  },
+  {
+    "Id": "Office",
+    "Title": "Level 4 - Abandoned Office",
+    "Display": "Abandoned Office"
+  },
+  {
+    "Id": "Hotel",
+    "Title": "Level 5 - Terror Hotel (1)",
+    "Display": "Terror Hotel"
+  },
+  {
+    "Id": "Floor3",
+    "Title": "Level 5 - Terror Hotel (2)",
+    "Display": "Terror Hotel"
+  },
+  {
+    "Id": "BoilerRoom",
+    "Title": "Level 5 - Terror Hotel (3)",
+    "Display": "Terror Hotel"
+  },
+  {
+    "Id": "Pipes2",
+    "Title": "Level 2 - Pipe Dreams",
+    "Display": "Pipe Dreams"
+  },
+  {
+    "Id": "LevelFun",
+    "Title": "Level Fun",
+    "Display": "Level Fun"
+  },
+  {
+    "Id": "L_AfterParty",
+    "Title": "The Afterparty",
+    "Display": "Afterparty"
+  },
+  {
+    "Id": "Poolrooms",
+    "Title": "Level 37 - The Poolrooms",
+    "Display": "The Poolrooms"
+  },
+  {
+    "Id": "LevelRun",
+    "Title": "Level ! - Run For Your Life!",
+    "Display": "Run for your Life!"
+  },
+  {
+    "Id": "TheEnd",
+    "Title": "The End",
+    "Display": "The End"
+  },
+  {
+    "Id": "Level94",
+    "Title": "Level 94 (1)",
+    "Display": "Level 94"
+  },
+  {
+    "Id": "AnimatedKingdom",
+    "Title": "Level 94 (2)",
+    "Display": "Level 94"
+  },
+  {
+    "Id": "LightsOut",
+    "Title": "Level 6 - Lights Out",
+    "Display": "Lights Out"
+  },
+  {
+    "Id": "OceanMap",
+    "Title": "Level 7 - Thalassophobia",
+    "Display": "Thalassophobia"
+  },
+  {
+    "Id": "CaveLevel",
+    "Title": "Level 8 - Cave System",
+    "Display": "Cave System"
+  },
+  {
+    "Id": "Level05",
+    "Title": "Level 0.11",
+    "Display": "Level 188"
+  },
+  {
+    "Id": "Level9",
+    "Title": "Level 9 - Darkened Suburbs (1)",
+    "Display": "Level 9"
+  },
+  {
+    "Id": "AbandonedBase",
+    "Title": "Level 9 - Darkened Suburbs (2)",
+    "Display": "Level 9"
+  },
+  {
+    "Id": "Level10",
+    "Title": "Level 10",
+    "Display": "Level 10"
+  },
+  {
+    "Id": "Level3999",
+    "Title": "Level 3999",
+    "Display": "Level 3999"
+  },
+  {
+    "Id": "Level07",
+    "Title": "Level 0.2",
+    "Display": "Level 0.2"
+  },
+  {
+    "Id": "Snackrooms",
+    "Title": "The Snackrooms",
+    "Display": "Snackrooms"
+  },
+  {
+    "Id": "LevelDash",
+    "Title": "Level !-! - Hotel Chase",
+    "Display": "Level !~!"
+  },
+  {
+    "Id": "Level188_Expanded",
+    "Title": "Level 188",
+    "Display": "Level 188 Expanded"
+  },
+  {
+    "Id": "Poolrooms_Expanded",
+    "Title": "Level 37.2 - Dark Poolrooms (1)",
+    "Display": "The Poolrooms Expanded"
+  },
+  {
+    "Id": "WaterPark_Level01_P",
+    "Title": "Level 37.2 - Dark Poolrooms (2)",
+    "Display": "The Poolrooms Expanded"
+  },
+  {
+    "Id": "WaterPark_Level02_P",
+    "Title": "Level 37.2 - Dark Poolrooms (3)",
+    "Display": "The Poolrooms Expanded"
+  },
+  {
+    "Id": "WaterPark_Level03_P",
+    "Title": "Level 37.2 - Dark Poolrooms (4)",
+    "Display": "The Poolrooms Expanded"
+  },
+  {
+    "Id": "LevelFun_Expanded",
+    "Title": "Level Fun+ (1)",
+    "Display": "Level Fun Expanded"
+  },
+  {
+    "Id": "Zone1_Modified",
+    "Title": "Level Fun+ (2)",
+    "Display": "Level Fun Expanded"
+  },
+  {
+    "Id": "Zone2_Modified",
+    "Title": "Level Fun+ (3)",
+    "Display": "Level Fun Expanded"
+  },
+  {
+    "Id": "Zone3_Baked",
+    "Title": "Level Fun+ (4)",
+    "Display": "Level Fun Expanded"
+  },
+  {
+    "Id": "Zone4",
+    "Title": "Level Fun+ (5)",
+    "Display": "Level Fun Expanded"
+  },
+  {
+    "Id": "LD_WinterPark",
+    "Title": "Level 298 - Winter Playpark",
+    "Display": "Level 298"
+  },
+  {
+    "Id": "L_B25",
+    "Title": "Level B25 - Furniture Store",
+    "Display": "Level B25 - Furniture Store"
+  },
+  {
+    "Id": "Level52",
+    "Title": "Level 52",
+    "Display": "Level 52"
+  },
+  {
+    "Id": "TunnelLevel",
+    "Title": "Level 55.1",
+    "Display": "Level 55.1"
+  },
+  {
+    "Id": "Level922",
+    "Title": "Level 922... The Endless Ending",
+    "Display": null
+  },
+  {
+    "Id": "Bunker",
+    "Title": "The Bunker",
+    "Display": null
+  },
+  {
+    "Id": "LP_LevelPlasticMariana",
+    "Title": "Level 421 Plastic Mariana",
+    "Display": null
+  },
+  {
+    "Id": "GraffitiLevel",
+    "Title": "Overgrowth",
+    "Display": null
+  },
+  {
+    "Id": "Grassrooms_Expanded",
+    "Title": "The Grassrooms",
+    "Display": null
+  },
+  {
+    "Id": "Level974",
+    "Title": "Level 974 - Kitty's House",
+    "Display": null
+  },
+  {
+    "Id": "LevelCheat",
+    "Title": "Level You Cheated",
+    "Display": null
+  }
+]
