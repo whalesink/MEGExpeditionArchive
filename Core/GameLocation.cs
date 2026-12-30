@@ -2,13 +2,14 @@ using Microsoft.Win32;
 using System.IO;
 using System.Text.RegularExpressions;
 
-namespace ETBSaver.Core;
+namespace MEGExpeditionArchive.Core;
 
 internal record GameLocation(string? Install, string Saves)
 {
     private static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     private static readonly string Standard = Path.Combine(Local, "EscapeTheBackrooms", "Saved", "SaveGames");
-    private static readonly string Config = Path.Combine(Local, "ETBSaver", "location.txt");
+    private static readonly string Config = Path.Combine(Local, "MEGExpeditionArchive", "location.txt");
+    private static readonly string LegacyConfig = Path.Combine(Local, "ETBSaver", "location.txt");
     private static bool Installed(string dir) => File.Exists(Path.Combine(dir, "Backrooms.exe"))
         || File.Exists(Path.Combine(dir, "EscapeTheBackrooms.exe"));
 
@@ -34,9 +35,13 @@ internal record GameLocation(string? Install, string Saves)
 
     public static GameLocation Detect(bool remember = true)
     {
-        if (remember && File.Exists(Config))
+        if (remember)
         {
-            try { return Select(File.ReadAllText(Config)); }
+            var path = File.Exists(Config) ? Config : LegacyConfig;
+            try
+            {
+                if (File.Exists(path)) return Select(File.ReadAllText(path));
+            }
             catch (Exception) { /* Moved game or inaccessible saved folder. */ }
         }
         var libraries = new HashSet<string>(StringComparer.OrdinalIgnoreCase)

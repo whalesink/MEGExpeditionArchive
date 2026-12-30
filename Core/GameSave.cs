@@ -2,11 +2,11 @@ using System.IO;
 using System.Text;
 using System.Text.Json;
 
-namespace ETBSaver.Core;
+namespace MEGExpeditionArchive.Core;
 
 internal record Level(string Id, string Title, string? Display)
 {
-    public string Image => $"/ETBSaver;component/Assets/Levels/{(Display == null && !Catalog.Levels.Contains(this) ? "None" : Id)}.jpg";
+    public string Image => $"/MEGExpeditionArchive;component/Assets/Levels/{(Display == null && !Catalog.Levels.Contains(this) ? "None" : Id)}.jpg";
     public string Label => Id is "Pipes1" or "Pipes2" ? $"{Title} ({Id[^1]})" : Title;
     public static Level Lookup(string id) => Catalog.Levels.FirstOrDefault(x => x.Id == id) ?? new(id, id, null);
 }
@@ -15,7 +15,7 @@ internal static class Catalog
 {
     private static byte[] Load(string name)
     {
-        using var stream = typeof(Catalog).Assembly.GetManifestResourceStream("ETBSaver.Assets." + name)!;
+        using var stream = typeof(Catalog).Assembly.GetManifestResourceStream("MEGExpeditionArchive.Assets." + name)!;
         using var ms = new MemoryStream();
         stream.CopyTo(ms);
         return ms.ToArray();

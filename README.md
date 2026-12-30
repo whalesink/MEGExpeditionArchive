@@ -1,6 +1,6 @@
-# ETB Saver
+# M.E.G. 探索行动档案库
 
-《Escape the Backrooms》Windows 存档管理器。使用 .NET 10、WPF 和 WPF-UI 4.3.0，界面为简体中文，关卡保留英文名。
+《Escape the Backrooms》Windows 存档管理器。在这套 M.E.G. 档案库里，每份存档代表一次探索行动，记录队员、装备和层级进度。使用 .NET 10、WPF 和 WPF-UI 4.3.0，界面为简体中文，关卡保留英文名。
 
 ## 使用
 
@@ -13,7 +13,7 @@
 ## 写入与恢复
 
 - 识别 UE4 GVAS v2 的 `MULTIPLAYER_*` 和 `SINGLEPLAYER_*` 进度文件，更新 `MAINSAVE.sav` 的可见列表与显示名。缺失或无法解析索引时只读，请先在游戏内生成索引。
-- 每次写入前检查文件是否已在外部改变，并在存档目录的 `.ETBSaver` 子目录备份原文件与当时的索引。写入使用同目录临时文件替换，多个文件无法一次性原子提交。请避免游戏或云同步同时写入。
+- 每次写入前检查文件是否已在外部改变，并在存档目录的 `.MEGExpeditionArchive` 子目录备份原文件与当时的索引。已有 `.ETBSaver` 备份目录时继续沿用，旧版保存的存档路径也会自动读取。写入使用同目录临时文件替换，多个文件无法一次性原子提交。请避免游戏或云同步同时写入。
 - 如需撤销最近一次操作，退出游戏，先将整个当前目录复制到别处。若操作新建或重命名了文件，将新文件移出存档目录。将该次备份中的全部文件复制回原目录。较早的索引不包含之后新建的存档，请谨慎恢复。
 
 ## 构建和测试
@@ -21,9 +21,9 @@
 使用 Windows 和 .NET 10 或更高版本 SDK。在项目根目录执行以下命令。
 
 ```powershell
-dotnet build ETBSaver.slnx -c Release
+dotnet build MEGExpeditionArchive.slnx -c Release
 dotnet run --project Tests
-dotnet run --project ETBSaver.csproj
+dotnet run --project MEGExpeditionArchive.csproj
 ```
 
 可选设置环境变量 `ETB_SAMPLE_FOLDER` 为包含 MAINSAVE 和多人存档的文件夹，在临时副本上验证真实数据。设置 `ETB_PREVIEWS` 为截图输出目录会在交互式桌面运行 WPF 窗口测试。测试使用生成的演示数据截图。

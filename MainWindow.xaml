@@ -1,9 +1,9 @@
-<ui:FluentWindow x:Class="ETBSaver.MainWindow"
+<ui:FluentWindow x:Class="MEGExpeditionArchive.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:local="clr-namespace:ETBSaver"
+    xmlns:local="clr-namespace:MEGExpeditionArchive"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-    Title="ETB Saver" Width="1110" Height="812" MinWidth="790" MinHeight="560"
+    Title="M.E.G. 探索行动档案库" Width="1110" Height="812" MinWidth="790" MinHeight="560"
     WindowStartupLocation="CenterScreen" ExtendsContentIntoTitleBar="True"
     Background="{StaticResource CanvasBrush}" UseLayoutRounding="True"
     Loaded="OnLoaded" PreviewKeyDown="OnKey">
@@ -13,7 +13,7 @@
                 <StackPanel Orientation="Horizontal" Margin="12,0">
                     <Path Stroke="{StaticResource Gold}" StrokeThickness="2" VerticalAlignment="Center"
                           Data="M 1 17 V 1 H 17 V 17 H 6 V 6 H 12 V 12 H 10"/>
-                    <TextBlock Text="ETB Saver" FontWeight="SemiBold" VerticalAlignment="Center" Margin="11,0"/>
+                    <TextBlock Text="M.E.G. 探索行动档案库" FontWeight="SemiBold" VerticalAlignment="Center" Margin="11,0"/>
                 </StackPanel>
             </ui:TitleBar.Header>
         </ui:TitleBar>

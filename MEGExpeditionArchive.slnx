@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="MEGExpeditionArchive.csproj" />
+  <Project Path="Tests/MEGExpeditionArchive.Tests.csproj" />
+</Solution>

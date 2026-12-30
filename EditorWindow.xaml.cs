@@ -1,4 +1,4 @@
-using ETBSaver.Core;
+using MEGExpeditionArchive.Core;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
@@ -6,7 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
 
-namespace ETBSaver;
+namespace MEGExpeditionArchive;
 
 public partial class EditorWindow
 {

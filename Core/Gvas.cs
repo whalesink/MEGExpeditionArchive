@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text;
 
-namespace ETBSaver.Core;
+namespace MEGExpeditionArchive.Core;
 
 // UE 4.27 tagged properties. Keep the original header, tag metadata and opaque
 // payloads so editing one property doesn't reinterpret unrelated game state.

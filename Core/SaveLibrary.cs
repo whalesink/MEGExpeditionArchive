@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text.RegularExpressions;
 
-namespace ETBSaver.Core;
+namespace MEGExpeditionArchive.Core;
 
 internal sealed record Entry(string Slot, string Title, DateTime Created, DateTime Modified,
                              string Difficulty, Level Level, byte[] Bytes)
@@ -68,7 +68,15 @@ internal sealed class SaveLibrary(string folder)
 {
     private static readonly Regex Pattern = new(@"^(MULTIPLAYER|SINGLEPLAYER)_(.+)_([^_]+)$", RegexOptions.IgnoreCase);
     public string Folder { get; } = Path.GetFullPath(folder);
-    public string Backups => Path.Combine(Folder, ".ETBSaver");
+    // Keep existing backup histories together, even across an application upgrade.
+    public string Backups
+    {
+        get
+        {
+            var legacy = Path.Combine(Folder, ".ETBSaver");
+            return Directory.Exists(legacy) ? legacy : Path.Combine(Folder, ".MEGExpeditionArchive");
+        }
+    }
     private string Main => Path.Combine(Folder, "MAINSAVE.sav");
     private byte[]? indexBytes;
     public List<string> Warnings { get; } = [];
@@ -150,6 +158,7 @@ internal sealed class SaveLibrary(string folder)
         var source = old == null ? null : Path.Combine(Folder, old.Filename);
         var target = slot == null ? null : Path.Combine(Folder, slot + ".sav");
         bool same = string.Equals(source, target, StringComparison.OrdinalIgnoreCase);
+        // Both application versions must contend for the same lock.
         using var guard = new FileStream(Path.Combine(Folder, ".etbsaver.lock"), FileMode.OpenOrCreate,
             FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose);
         Verify(Main, indexBytes);

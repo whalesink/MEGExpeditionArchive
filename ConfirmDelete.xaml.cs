@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Input;
 
-namespace ETBSaver;
+namespace MEGExpeditionArchive;
 
 public partial class ConfirmDelete
 {

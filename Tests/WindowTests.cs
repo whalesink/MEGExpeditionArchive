@@ -1,4 +1,4 @@
-using ETBSaver.Core;
+using MEGExpeditionArchive.Core;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -8,7 +8,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Xunit;
 
-namespace ETBSaver.Tests;
+namespace MEGExpeditionArchive.Tests;
 
 public sealed class WindowTests
 {

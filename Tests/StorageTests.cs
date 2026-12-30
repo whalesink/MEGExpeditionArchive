@@ -1,11 +1,11 @@
-using ETBSaver.Core;
+using MEGExpeditionArchive.Core;
 using Xunit;
 
-namespace ETBSaver.Tests;
+namespace MEGExpeditionArchive.Tests;
 
 public sealed class StorageTests : IDisposable
 {
-    private readonly string folder = Directory.CreateTempSubdirectory("ETBSaver-").FullName;
+    private readonly string folder = Directory.CreateTempSubdirectory("MEGExpeditionArchive-").FullName;
     private string Main => Path.Combine(folder, "MAINSAVE.sav");
     private readonly SaveLibrary library;
     internal SaveLibrary Library => library;
@@ -78,6 +78,16 @@ public sealed class StorageTests : IDisposable
         File.AppendAllText(Main, "changed");
         Assert.Throws<IOException>(() => library.Delete(entry));
         Assert.True(File.Exists(Path.Combine(folder, entry.Filename)));
+    }
+
+    [Fact]
+    public void KeepsEarlierBackupHistoryTogether()
+    {
+        Assert.Equal(Path.Combine(folder, ".MEGExpeditionArchive"), library.Backups);
+        var existing = Directory.CreateDirectory(Path.Combine(folder, ".ETBSaver"));
+        library.Save(null, "行动记录", new GameSave(Catalog.Template));
+        Assert.Single(existing.GetDirectories());
+        Assert.Equal(existing.FullName, library.Backups);
     }
 
     [Fact]

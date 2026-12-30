@@ -1,4 +1,0 @@
-<Solution>
-  <Project Path="ETBSaver.csproj" />
-  <Project Path="Tests/ETBSaver.Tests.csproj" />
-</Solution>

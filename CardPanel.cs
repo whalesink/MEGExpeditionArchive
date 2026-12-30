@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 
-namespace ETBSaver;
+namespace MEGExpeditionArchive;
 
 public class CardPanel : Panel
 {

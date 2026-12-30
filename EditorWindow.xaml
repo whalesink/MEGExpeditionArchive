@@ -1,4 +1,4 @@
-<ui:FluentWindow x:Class="ETBSaver.EditorWindow"
+<ui:FluentWindow x:Class="MEGExpeditionArchive.EditorWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
@@ -6,7 +6,7 @@
     WindowStartupLocation="CenterOwner" Background="{StaticResource CanvasBrush}" ExtendsContentIntoTitleBar="True"
     UseLayoutRounding="True">
     <DockPanel Background="{StaticResource CanvasBrush}">
-        <ui:TitleBar DockPanel.Dock="Top" Title="ETB Saver" Height="38" ShowMinimize="False"/>
+        <ui:TitleBar DockPanel.Dock="Top" Title="M.E.G. 探索行动档案库" Height="38" ShowMinimize="False"/>
         <DockPanel DockPanel.Dock="Top" Margin="28,10,28,18">
             <TextBlock x:Name="Heading" FontSize="25" FontWeight="SemiBold"/>
             <ComboBox x:Name="Templates" Width="345" HorizontalAlignment="Right" SelectionChanged="SelectTemplate"

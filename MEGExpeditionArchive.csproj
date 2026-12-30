@@ -1,6 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <Product>M.E.G. 探索行动档案库</Product>
+    <AssemblyTitle>$(Product)</AssemblyTitle>
+    <Description>Escape the Backrooms 存档管理器</Description>
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

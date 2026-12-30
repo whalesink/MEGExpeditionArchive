@@ -2,7 +2,7 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace ETBSaver.Core;
+namespace MEGExpeditionArchive.Core;
 
 internal static class StateJson
 {

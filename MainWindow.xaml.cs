@@ -1,4 +1,4 @@
-using ETBSaver.Core;
+using MEGExpeditionArchive.Core;
 using Microsoft.Win32;
 using System.Diagnostics;
 using System.IO;
@@ -6,7 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 
-namespace ETBSaver;
+namespace MEGExpeditionArchive;
 
 public partial class MainWindow
 {
@@ -124,5 +124,5 @@ public partial class MainWindow
         catch (Exception ex) { Error(ex.GetBaseException().Message); }
     }
 
-    private void Error(string message) => MessageBox.Show(this, message, "ETB Saver", MessageBoxButton.OK, MessageBoxImage.Warning);
+    private void Error(string message) => MessageBox.Show(this, message, Title, MessageBoxButton.OK, MessageBoxImage.Warning);
 }

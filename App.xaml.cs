@@ -2,7 +2,7 @@ using System.Windows;
 using System.Windows.Media;
 using Wpf.Ui.Appearance;
 
-namespace ETBSaver;
+namespace MEGExpeditionArchive;
 
 public partial class App : Application
 {
