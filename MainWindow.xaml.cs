@@ -45,8 +45,8 @@ public partial class MainWindow
             entries = await Task.Run(store.Scan);
             library = store;
             location = current;
-            Status.Text = (current.Install == null ? "存档目录    " : "已定位游戏    ·    ") + store.Folder;
-            Status.ToolTip = current.Install ?? store.Folder;
+            Status.Text = store.Folder;
+            Status.ToolTip = current.Install == null ? store.Folder : $"{store.Folder}\n游戏目录    {current.Install}";
             Warning.Visibility = store.Warnings.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             Warning.Text = string.Join("\n", store.Warnings.Take(2));
             Warning.ToolTip = string.Join("\n", store.Warnings);

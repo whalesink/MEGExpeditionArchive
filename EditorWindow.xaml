@@ -3,10 +3,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     Title="存档编辑器" Width="790" Height="680" MinWidth="720" MinHeight="540"
+    xmlns:local="clr-namespace:MEGExpeditionArchive"
+    Icon="{x:Static local:App.Insignia}"
     WindowStartupLocation="CenterOwner" Background="{StaticResource CanvasBrush}" ExtendsContentIntoTitleBar="True"
     UseLayoutRounding="True">
     <DockPanel Background="{StaticResource CanvasBrush}">
-        <ui:TitleBar DockPanel.Dock="Top" Title="M.E.G. 探索行动档案库" Height="38" ShowMinimize="False"/>
+        <ui:TitleBar DockPanel.Dock="Top" Header="{StaticResource ArchiveHeader}" Height="44" ShowMinimize="False"/>
         <DockPanel DockPanel.Dock="Top" Margin="28,10,28,18">
             <TextBlock x:Name="Heading" FontSize="25" FontWeight="SemiBold"/>
             <ComboBox x:Name="Templates" Width="345" HorizontalAlignment="Right" SelectionChanged="SelectTemplate"

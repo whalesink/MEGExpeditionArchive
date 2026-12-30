@@ -83,12 +83,18 @@ public sealed class WindowTests
         home.Show();
         for (int i = 0; i < 100 && home.Cards.Items.Count == 0; i++) { Pump(); Thread.Sleep(10); }
         Assert.Equal(ids.Length, home.Cards.Items.Count);
+        Assert.Same(App.Insignia, home.Icon);
+        Assert.Equal(library.Folder, home.Status.Text);
         Snapshot(home, "home");
         home.Width = 790;
         Snapshot(home, "narrow");
+        var gap = home.FolderButton.TranslatePoint(new Point(), home.BackupButton).X - home.BackupButton.ActualWidth;
+        Assert.InRange(gap, 9, 11);
+        Assert.Equal(home.BackupButton.ActualWidth, home.FolderButton.ActualWidth);
         home.Width = 1110;
         var editor = new EditorWindow(library, entries, entries[1]) { Owner = home };
         editor.Show();
+        Assert.Same(home.Icon, editor.Icon);
         Snapshot(editor, "basic");
         editor.Tabs.SelectedIndex = 1;
         Snapshot(editor, "players");
@@ -97,6 +103,7 @@ public sealed class WindowTests
         Snapshot(editor, "progress");
 
         var confirm = new ConfirmDelete("探索记录") { Owner = editor };
+        Assert.Same(home.Icon, confirm.Icon);
         confirm.ContentRendered += (_, _) =>
         {
             Snapshot(confirm, "confirm");

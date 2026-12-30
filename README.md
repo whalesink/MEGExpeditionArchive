@@ -27,3 +27,7 @@ dotnet run --project MEGExpeditionArchive.csproj
 ```
 
 可选设置环境变量 `ETB_SAMPLE_FOLDER` 为包含 MAINSAVE 和多人存档的文件夹，在临时副本上验证真实数据。设置 `ETB_PREVIEWS` 为截图输出目录会在交互式桌面运行 WPF 窗口测试。测试使用生成的演示数据截图。
+
+## 素材与参考
+
+应用徽章参考 [The Beginning Of The M.E.G.](https://backrooms-wiki.wikidot.com/the-beginning-of-the-m-e-g) 中的展翼鹰与立方体图案重新绘制。运行 `pwsh -STA -File tools/New-Insignia.ps1` 可重新生成多尺寸图标。

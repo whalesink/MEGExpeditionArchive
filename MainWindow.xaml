@@ -4,19 +4,12 @@
     xmlns:local="clr-namespace:MEGExpeditionArchive"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     Title="M.E.G. 探索行动档案库" Width="1110" Height="812" MinWidth="790" MinHeight="560"
+    Icon="{x:Static local:App.Insignia}"
     WindowStartupLocation="CenterScreen" ExtendsContentIntoTitleBar="True"
     Background="{StaticResource CanvasBrush}" UseLayoutRounding="True"
     Loaded="OnLoaded" PreviewKeyDown="OnKey">
     <DockPanel Background="{StaticResource CanvasBrush}">
-        <ui:TitleBar DockPanel.Dock="Top" Height="44" Background="#101113">
-            <ui:TitleBar.Header>
-                <StackPanel Orientation="Horizontal" Margin="12,0">
-                    <Path Stroke="{StaticResource Gold}" StrokeThickness="2" VerticalAlignment="Center"
-                          Data="M 1 17 V 1 H 17 V 17 H 6 V 6 H 12 V 12 H 10"/>
-                    <TextBlock Text="M.E.G. 探索行动档案库" FontWeight="SemiBold" VerticalAlignment="Center" Margin="11,0"/>
-                </StackPanel>
-            </ui:TitleBar.Header>
-        </ui:TitleBar>
+        <ui:TitleBar DockPanel.Dock="Top" Height="44" Background="#101113" Header="{StaticResource ArchiveHeader}"/>
         <Grid DockPanel.Dock="Top" Height="158">
             <Grid.Background>
                 <ImageBrush ImageSource="Assets/Levels/Level0.jpg" Stretch="UniformToFill"/>
@@ -35,19 +28,27 @@
                     <Rectangle Width="24" Height="2" Fill="{StaticResource Gold}" Margin="0,0,10,0"/>
                     <TextBlock Text="ESCAPE THE BACKROOMS" Foreground="{StaticResource Gold}" FontWeight="Bold" FontSize="13"/>
                 </StackPanel>
-                <TextBlock Text="存档管理" FontSize="36" FontWeight="Bold" Margin="0,6,0,0"/>
+                <TextBlock Text="探索行动档案库" FontSize="36" FontWeight="Bold" Margin="0,6,0,0"/>
             </StackPanel>
             <ui:Button x:Name="CreateButton" Content="新建存档" Icon="{ui:SymbolIcon Add20}" Click="Create"
                        Style="{StaticResource Primary}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="36,0" Height="42"/>
         </Grid>
-        <Border DockPanel.Dock="Bottom" Background="#101113" Padding="28,9" BorderThickness="0,1,0,0" BorderBrush="#292A2C">
+        <Border DockPanel.Dock="Bottom" Background="#101113" Padding="36,10" BorderThickness="0,1,0,0" BorderBrush="#292A2C">
             <DockPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <ui:Button Icon="{ui:SymbolIcon History20}" Appearance="Transparent" Content="备份目录" Click="OpenBackups"/>
-                    <ui:Button Icon="{ui:SymbolIcon Folder20}" Appearance="Transparent" Content="选择目录" Click="ChooseFolder"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="20,0,0,0">
+                    <StackPanel.Resources>
+                        <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                            <Setter Property="Width" Value="88"/>
+                            <Setter Property="Height" Value="32"/>
+                            <Setter Property="Padding" Value="0"/>
+                            <Setter Property="FontSize" Value="13"/>
+                        </Style>
+                    </StackPanel.Resources>
+                    <ui:Button x:Name="BackupButton" Content="备份目录" Click="OpenBackups"/>
+                    <ui:Button x:Name="FolderButton" Content="选择目录" Margin="10,0,0,0" Click="ChooseFolder"/>
                 </StackPanel>
-                <ui:SymbolIcon x:Name="Indicator" Symbol="CheckmarkCircle20" Foreground="#88CBA1" Margin="8,0"/>
-                <TextBlock x:Name="Status" Text="正在查找游戏目录…" FontSize="12" Foreground="{StaticResource Muted}"
+                <TextBlock Text="存档目录" FontSize="13" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <TextBlock x:Name="Status" Text="正在查找…" FontSize="13" Foreground="{StaticResource Muted}"
                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
             </DockPanel>
         </Border>

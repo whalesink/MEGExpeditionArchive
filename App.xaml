@@ -1,6 +1,7 @@
 <Application x:Class="MEGExpeditionArchive.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:MEGExpeditionArchive"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     StartupUri="MainWindow.xaml">
     <Application.Resources>
@@ -12,6 +13,11 @@
             <SolidColorBrush x:Key="CanvasBrush" Color="#151618"/>
             <SolidColorBrush x:Key="Muted" Color="#B4B6BB"/>
             <SolidColorBrush x:Key="Gold" Color="#F6CE68"/>
+            <StackPanel x:Key="ArchiveHeader" x:Shared="False" Orientation="Horizontal" Margin="12,0">
+                <Image Source="{x:Static local:App.Insignia}" Width="28" Height="28"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                <TextBlock Text="M.E.G. 探索行动档案库" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"/>
+            </StackPanel>
             <Style x:Key="Primary" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
                 <Setter Property="Appearance" Value="Primary"/>
                 <Setter Property="Background" Value="{StaticResource Gold}"/>
