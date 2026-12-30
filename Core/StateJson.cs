@@ -32,12 +32,12 @@ internal static class StateJson
 
     public static void Apply(Fields fields, string text)
     {
-        var json = JsonNode.Parse(text)?.AsObject() ?? throw new InvalidDataException("请输入 JSON 对象。");
+        var json = JsonNode.Parse(text)?.AsObject() ?? throw new InvalidDataException(Strings.Ui.JsonObject);
         foreach (var key in json.Select(p => p.Key))
         {
             if (Managed(key) || string.IsNullOrWhiteSpace(key) || key.Contains('\0') || key == "None")
-                throw new InvalidDataException($"不可在高级状态中设置 {key}。");
-            var value = json[key] ?? throw new InvalidDataException($"{key} 不能为空。");
+                throw new InvalidDataException(Strings.Ui.ManagedKey(key));
+            var value = json[key] ?? throw new InvalidDataException(Strings.Ui.NullValue(key));
             var tag = fields.Find(key);
             if (tag != null && JsonNode.DeepEquals(value, Value(tag))) continue;
             tag ??= fields.Ensure(key, value.GetValueKind() switch
@@ -46,7 +46,7 @@ internal static class StateJson
                 JsonValueKind.Number when value.AsValue().TryGetValue<int>(out _) => "IntProperty",
                 JsonValueKind.Number => "FloatProperty",
                 JsonValueKind.String => "StrProperty",
-                _ => throw new InvalidDataException($"无法判断 {key} 的字段类型。")
+                _ => throw new InvalidDataException(Strings.Ui.UnknownType(key))
             });
             switch (tag.Type)
             {
@@ -66,7 +66,7 @@ internal static class StateJson
                     break;
                 default:
                     var hex = value.GetValue<string>();
-                    if (!hex.StartsWith("hex:", StringComparison.Ordinal)) throw new InvalidDataException($"{key} 应使用 hex: 格式。");
+                    if (!hex.StartsWith("hex:", StringComparison.Ordinal)) throw new InvalidDataException(Strings.Ui.HexRequired(key));
                     tag.Data = Convert.FromHexString(hex[4..]);
                     break;
             }

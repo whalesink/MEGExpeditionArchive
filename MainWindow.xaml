@@ -3,13 +3,41 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="clr-namespace:MEGExpeditionArchive"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-    Title="M.E.G. 探索行动档案库" Width="1110" Height="812" MinWidth="790" MinHeight="560"
+    Title="{local:Loc ArchiveTitle}" Width="1110" Height="812" MinWidth="790" MinHeight="560"
     Icon="{x:Static local:App.Insignia}"
     WindowStartupLocation="CenterScreen" ExtendsContentIntoTitleBar="True"
-    Background="{StaticResource CanvasBrush}" UseLayoutRounding="True"
+    Background="{DynamicResource CanvasBrush}" UseLayoutRounding="True"
     Loaded="OnLoaded" PreviewKeyDown="OnKey">
-    <DockPanel Background="{StaticResource CanvasBrush}">
-        <ui:TitleBar DockPanel.Dock="Top" Height="44" Background="#101113" Header="{StaticResource ArchiveHeader}"/>
+    <DockPanel Background="{DynamicResource CanvasBrush}">
+        <ui:TitleBar DockPanel.Dock="Top" Height="44" Background="{DynamicResource ChromeBrush}" Header="{StaticResource ArchiveHeader}">
+            <ui:TitleBar.TrailingContent>
+                <ui:Button x:Name="SettingsButton" Appearance="Transparent" Icon="{ui:SymbolIcon Settings20}"
+                           WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="{local:Loc Settings}" AutomationProperties.Name="{local:Loc Settings}"
+                           Width="40" Height="34" Padding="0" Margin="0,0,8,0" Click="OpenSettings">
+                    <ui:Button.ContextMenu>
+                        <ContextMenu Opened="ShowPreferences" MinWidth="205">
+                            <MenuItem IsEnabled="False">
+                                <MenuItem.Header>
+                                    <TextBlock Text="{local:Loc Theme}" Foreground="{DynamicResource Muted}" FontWeight="SemiBold"/>
+                                </MenuItem.Header>
+                            </MenuItem>
+                            <MenuItem Header="{local:Loc System}" IsCheckable="True" Tag="{x:Static local:ThemeChoice.System}" Click="ChangePreference"/>
+                            <MenuItem Header="{local:Loc Light}" IsCheckable="True" Tag="{x:Static local:ThemeChoice.Light}" Click="ChangePreference"/>
+                            <MenuItem Header="{local:Loc Dark}" IsCheckable="True" Tag="{x:Static local:ThemeChoice.Dark}" Click="ChangePreference"/>
+                            <Separator/>
+                            <MenuItem IsEnabled="False">
+                                <MenuItem.Header>
+                                    <TextBlock Text="{local:Loc Language}" Foreground="{DynamicResource Muted}" FontWeight="SemiBold"/>
+                                </MenuItem.Header>
+                            </MenuItem>
+                            <MenuItem Header="{local:Loc System}" IsCheckable="True" Tag="{x:Static local:LanguageChoice.System}" Click="ChangePreference"/>
+                            <MenuItem Header="English" IsCheckable="True" Tag="{x:Static local:LanguageChoice.English}" Click="ChangePreference"/>
+                            <MenuItem Header="简体中文" IsCheckable="True" Tag="{x:Static local:LanguageChoice.Chinese}" Click="ChangePreference"/>
+                        </ContextMenu>
+                    </ui:Button.ContextMenu>
+                </ui:Button>
+            </ui:TitleBar.TrailingContent>
+        </ui:TitleBar>
         <Grid DockPanel.Dock="Top" Height="158">
             <Grid.Background>
                 <ImageBrush ImageSource="Assets/Levels/Level0.jpg" Stretch="UniformToFill"/>
@@ -28,50 +56,50 @@
                     <Rectangle Width="24" Height="2" Fill="{StaticResource Gold}" Margin="0,0,10,0"/>
                     <TextBlock Text="ESCAPE THE BACKROOMS" Foreground="{StaticResource Gold}" FontWeight="Bold" FontSize="13"/>
                 </StackPanel>
-                <TextBlock Text="探索行动档案库" FontSize="36" FontWeight="Bold" Margin="0,6,0,0"/>
+                <TextBlock Text="{local:Loc Archive}" Foreground="White" FontSize="36" FontWeight="Bold" Margin="0,6,0,0"/>
             </StackPanel>
-            <ui:Button x:Name="CreateButton" Content="新建存档" Icon="{ui:SymbolIcon Add20}" Click="Create"
+            <ui:Button x:Name="CreateButton" Content="{local:Loc NewSave}" Icon="{ui:SymbolIcon Add20}" Click="Create"
                        Style="{StaticResource Primary}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="36,0" Height="42"/>
         </Grid>
-        <Border DockPanel.Dock="Bottom" Background="#101113" Padding="36,10" BorderThickness="0,1,0,0" BorderBrush="#292A2C">
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource ChromeBrush}" Padding="36,10" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource SeparatorBrush}">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="20,0,0,0">
                     <StackPanel.Resources>
                         <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
-                            <Setter Property="Width" Value="88"/>
+                            <Setter Property="Width" Value="106"/>
                             <Setter Property="Height" Value="32"/>
                             <Setter Property="Padding" Value="0"/>
                             <Setter Property="FontSize" Value="13"/>
                         </Style>
                     </StackPanel.Resources>
-                    <ui:Button x:Name="BackupButton" Content="备份目录" Click="OpenBackups"/>
-                    <ui:Button x:Name="FolderButton" Content="选择目录" Margin="10,0,0,0" Click="ChooseFolder"/>
+                    <ui:Button x:Name="BackupButton" Content="{local:Loc Backups}" Click="OpenBackups"/>
+                    <ui:Button x:Name="FolderButton" Content="{local:Loc ChooseFolder}" Margin="10,0,0,0" Click="ChooseFolder"/>
                 </StackPanel>
-                <TextBlock Text="存档目录" FontSize="13" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                <TextBlock x:Name="Status" Text="正在查找…" FontSize="13" Foreground="{StaticResource Muted}"
+                <TextBlock Text="{local:Loc SaveFolder}" FontSize="13" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <TextBlock x:Name="Status" Text="{local:Loc Searching}" FontSize="13" Foreground="{DynamicResource Muted}"
                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
             </DockPanel>
         </Border>
         <DockPanel DockPanel.Dock="Top" Margin="36,26,36,20">
             <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-                <ui:TextBox x:Name="Search" Width="212" PlaceholderText="搜索存档或关卡" Icon="{ui:SymbolIcon Search20}"
+                <ui:TextBox x:Name="Search" Width="212" PlaceholderText="{local:Loc Search}" Icon="{ui:SymbolIcon Search20}"
                             TextChanged="Filter" ClearButtonEnabled="True"/>
-                <ComboBox x:Name="Order" Width="130" Margin="10,0" SelectedIndex="0" SelectionChanged="Filter">
-                    <ComboBoxItem Content="最近修改"/>
-                    <ComboBoxItem Content="最近创建"/>
-                    <ComboBoxItem Content="存档名称"/>
+                <ComboBox x:Name="Order" Width="148" Margin="10,0" SelectedIndex="0" SelectionChanged="Filter">
+                    <ComboBoxItem Content="{local:Loc Modified}"/>
+                    <ComboBoxItem Content="{local:Loc Created}"/>
+                    <ComboBoxItem Content="{local:Loc SaveName}"/>
                 </ComboBox>
-                <ui:Button Icon="{ui:SymbolIcon ArrowClockwise20}" ToolTip="刷新 (F5)" Click="Refresh" Width="36" Height="36" Padding="0"/>
+                <ui:Button Icon="{ui:SymbolIcon ArrowClockwise20}" ToolTip="{local:Loc Refresh}" Click="Refresh" Width="36" Height="36" Padding="0"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="我的存档" FontSize="20" FontWeight="SemiBold"/>
-                <Border CornerRadius="10" Background="#313235" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
-                    <TextBlock x:Name="CountLabel" Foreground="#D7D7D7" FontSize="12"/>
+                <TextBlock Text="{local:Loc MySaves}" FontSize="20" FontWeight="SemiBold"/>
+                <Border CornerRadius="10" Background="{DynamicResource BadgeBrush}" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="CountLabel" Foreground="{DynamicResource LabelBrush}" FontSize="12"/>
                 </Border>
             </StackPanel>
         </DockPanel>
         <TextBlock x:Name="Warning" DockPanel.Dock="Top" Visibility="Collapsed" Margin="36,0,36,14" TextWrapping="Wrap"
-                   Foreground="{StaticResource Gold}" MaxHeight="60"/>
+                   Foreground="{DynamicResource WarningBrush}" MaxHeight="60"/>
         <Grid>
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <ItemsControl x:Name="Cards" Margin="36,0,36,8">
@@ -114,7 +142,7 @@
                                                                     </Style>
                                                                 </Ellipse.Style>
                                                             </Ellipse>
-                                                            <TextBlock Text="{Binding Difficulty}" FontSize="12" FontWeight="SemiBold" Foreground="White"/>
+                                                            <TextBlock Text="{Binding DifficultyText}" FontSize="12" FontWeight="SemiBold" Foreground="White"/>
                                                         </StackPanel>
                                                     </Border>
                                                     <StackPanel VerticalAlignment="Bottom">
@@ -141,9 +169,9 @@
                 </ItemsControl>
             </ScrollViewer>
             <StackPanel x:Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed">
-                <ui:SymbolIcon Symbol="Folder20" FontSize="38" Foreground="{StaticResource Gold}"/>
-                <TextBlock x:Name="EmptyText" Margin="0,12" FontSize="16" Foreground="{StaticResource Muted}" HorizontalAlignment="Center"/>
-                <ui:Button x:Name="Browse" HorizontalAlignment="Center" Content="选择游戏或存档目录" Click="ChooseFolder"/>
+                <ui:SymbolIcon Symbol="Folder20" FontSize="38" Foreground="{DynamicResource WarningBrush}"/>
+                <TextBlock x:Name="EmptyText" Margin="0,12" FontSize="16" Foreground="{DynamicResource Muted}" HorizontalAlignment="Center"/>
+                <ui:Button x:Name="Browse" HorizontalAlignment="Center" Content="{local:Loc Browse}" Click="ChooseFolder"/>
             </StackPanel>
         </Grid>
     </DockPanel>

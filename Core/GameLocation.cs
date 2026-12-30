@@ -24,7 +24,7 @@ internal record GameLocation(string? Install, string Saves)
         if (Directory.Exists(dir) && (Path.GetFileName(dir).Equals("SaveGames", StringComparison.OrdinalIgnoreCase)
             || File.Exists(Path.Combine(dir, "MAINSAVE.sav")) || Directory.EnumerateFiles(dir, "*PLAYER_*.sav").Any()))
             return new(null, dir);
-        throw new IOException("请选择包含 Backrooms.exe 的游戏安装目录，或存档所在的 SaveGames 文件夹。");
+        throw new IOException(Strings.Ui.BadFolder);
     }
 
     public void Remember()

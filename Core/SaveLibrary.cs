@@ -6,10 +6,11 @@ namespace MEGExpeditionArchive.Core;
 internal sealed record Entry(string Slot, string Title, DateTime Created, DateTime Modified,
                              string Difficulty, Level Level, byte[] Bytes)
 {
-    public string DateText => $"创建于 {Created:yyyy.MM.dd  HH:mm}";
+    public string DifficultyText => Strings.Ui.Difficulty(Difficulty);
+    public string DateText => Strings.Ui.CreatedAt(Created);
     public string Mode => Slot.Split('_')[0];
     public string Filename => Slot + ".sav";
-    public override string ToString() => $"{Title}  ·  {Difficulty}  ·  {Level.Title}";
+    public override string ToString() => $"{Title}  ·  {DifficultyText}  ·  {Level.Title}";
 }
 
 internal sealed class RegistrySave
@@ -22,7 +23,7 @@ internal sealed class RegistrySave
     {
         file = Gvas.Read(bytes);
         if (!file.ClassName.Contains("MySaveGame"))
-            throw new InvalidDataException("MAINSAVE.sav 类型不正确。");
+            throw new InvalidDataException(Strings.Ui.WrongIndex);
         visible = file.Fields.Find("SingleplayerSaves")?.Strings() ?? [];
         if (file.Fields.Find("SaveDisplayNamesLookup") is not { } map) return;
         using var r = map.Data.Reader();
@@ -44,7 +45,7 @@ internal sealed class RegistrySave
         if (next != null)
         {
             if (visible.Contains(next, StringComparer.OrdinalIgnoreCase) || names.ContainsKey(next))
-                throw new IOException("此名称和难度已在游戏索引中使用，请更换名称。");
+                throw new IOException(Strings.Ui.DuplicateIndex);
             visible.Insert(0, next);
             names.Add(next, title);
         }
@@ -89,12 +90,12 @@ internal sealed class SaveLibrary(string folder)
         RegistrySave? registry = null;
         try
         {
-            if (!File.Exists(Main)) throw new IOException("未找到 MAINSAVE.sav，请先进入游戏生成存档索引。");
+            if (!File.Exists(Main)) throw new IOException(Strings.Ui.MissingIndex);
             var bytes = File.ReadAllBytes(Main);
             registry = new(bytes);
             indexBytes = bytes;
         }
-        catch (Exception ex) { Warnings.Add($"只读模式 · {ex.Message}"); }
+        catch (Exception ex) { Warnings.Add(Strings.Ui.ReadOnly(ex.Message)); }
         if (!Directory.Exists(Folder)) return entries;
 
         foreach (var path in Directory.EnumerateFiles(Folder, "*.sav"))
@@ -122,7 +123,7 @@ internal sealed class SaveLibrary(string folder)
     {
         name = name.Trim();
         if (name.Length is 0 or > 100 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
-            throw new InvalidDataException("请填写 1–100 字的存档名称，避免文件名禁用字符。");
+            throw new InvalidDataException(Strings.Ui.InvalidName);
         string stem = original != null && name == original.Title
             ? original.Slot[..original.Slot.LastIndexOf('_')]
             : $"{original?.Mode ?? "MULTIPLAYER"}_{name}";
@@ -137,7 +138,7 @@ internal sealed class SaveLibrary(string folder)
     private static void Verify(string path, byte[] expected)
     {
         if (!File.Exists(path) || !File.ReadAllBytes(path).SequenceEqual(expected))
-            throw new IOException("存档已在外部改变，请刷新后重试。");
+            throw new IOException(Strings.Ui.ExternalChange);
     }
 
     private static void Replace(string path, byte[] bytes, bool overwrite, DateTime? created = null)
@@ -154,7 +155,7 @@ internal sealed class SaveLibrary(string folder)
 
     private void Apply(Entry? old, string? slot, string name, byte[]? bytes)
     {
-        if (indexBytes == null) throw new IOException("缺少有效的 MAINSAVE.sav，无法安全更新游戏索引。");
+        if (indexBytes == null) throw new IOException(Strings.Ui.InvalidIndex);
         var source = old == null ? null : Path.Combine(Folder, old.Filename);
         var target = slot == null ? null : Path.Combine(Folder, slot + ".sav");
         bool same = string.Equals(source, target, StringComparison.OrdinalIgnoreCase);
@@ -163,7 +164,7 @@ internal sealed class SaveLibrary(string folder)
             FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose);
         Verify(Main, indexBytes);
         if (source != null) Verify(source, old!.Bytes);
-        if (!same && File.Exists(target)) throw new IOException("已有同名同难度的存档，未覆盖。");
+        if (!same && File.Exists(target)) throw new IOException(Strings.Ui.DuplicateSave);
         var updated = new RegistrySave(indexBytes).Change(old?.Slot, slot, name);
         _ = new RegistrySave(updated);
 
@@ -203,7 +204,7 @@ internal sealed class SaveLibrary(string folder)
             }
             catch (Exception rollback)
             {
-                throw new IOException($"自动恢复失败，请检查备份 {dir}。{rollback.Message}", failure);
+                throw new IOException(Strings.Ui.RestoreFailed(dir, rollback.Message), failure);
             }
             throw;
         }

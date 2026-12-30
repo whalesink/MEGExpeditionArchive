@@ -60,6 +60,7 @@ foreach ($size in 256,128,96,64,48,40,32,24,20,16) {
     $frames.Add($size, (New-InsigniaFrame $size))
 }
 $path = Join-Path $PSScriptRoot '../Assets/MEG.ico'
+[File]::WriteAllBytes((Join-Path $PSScriptRoot '../Assets/MEG.png'), $frames[[object]256])
 $writer = [BinaryWriter]::new([File]::Create($path))
 try {
     $writer.Write([uint16]0)

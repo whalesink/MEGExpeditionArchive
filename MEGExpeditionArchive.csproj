@@ -16,6 +16,6 @@
     <Resource Include="Assets/Levels/*.jpg" />
     <Resource Include="$(ApplicationIcon)" />
     <EmbeddedResource Include="Assets/Template.bin;Assets/Levels.json;Assets/Items.txt" />
-    <None Update="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="THIRD-PARTY-NOTICES.txt;PRIVACY.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -1,26 +1,50 @@
-# M.E.G. 探索行动档案库
+<p align="center">
+  <img src="Assets/MEG.png" width="112" height="112" alt="M.E.G. Expedition Archive insignia">
+</p>
 
-《Escape the Backrooms》Windows 存档管理器。在这套 M.E.G. 档案库里，每份存档代表一次探索行动，记录队员、装备和层级进度。使用 .NET 10、WPF 和 WPF-UI 4.3.0，界面为简体中文，关卡保留英文名。
+# M.E.G. Expedition Archive
 
-## 使用
+[简体中文](README.zh-CN.md) · [Privacy policy](PRIVACY.md)
 
-游戏运行时，**返回主菜单（小退）即可修改或更新存档**。保存后重新载入存档。若更改未生效，再完全退出游戏（大退）并重新启动。
+MEGExpeditionArchive is a themed Windows save manager for *Escape the Backrooms*. Manage saves, change level progression, edit inventories, and customize player data offline.
 
-1. 首次启动时扫描 Steam 库。标准存档位置为 `%LOCALAPPDATA%\EscapeTheBackrooms\Saved\SaveGames`。可在右下角选择包含 `Backrooms.exe` 的安装目录或直接选择存档副本目录。若安装目录下有带索引的 `EscapeTheBackrooms\Saved\SaveGames`，优先使用它。
-2. 点击存档卡片可修改名称和难度，或二次确认删除。按 F5 刷新，Ctrl+F 搜索。日期取自文件系统创建时间，复制文件可能会改变该时间。
-3. 新建时可以选择基础模板或现有存档。基础模板根据所选关卡生成进度。复制或修改已有存档时，切换关卡保留原进度，按需选择“按当前关卡重建进度”。重建会重置关卡内掉落物和用时。
-4. 在“玩家与物品”中选取现有玩家标识，编辑理智值和背包。已有完整标识时可输入对应的 Steam ID。首次游戏也可留空玩家列表，让游戏自行初始化。背包空槽使用 `None`。
-5. “高级状态”可修改其他根属性的 JSON。新增布尔、整数、小数、字符串分别对应 Bool、Int、Float、Str。复杂结构以原始十六进制保留，修改这些数据可能使游戏无法读取存档。
+## Inside the archive
 
-## 写入与恢复
+> The radio went quiet somewhere past the Hub. The last report lists three explorers, two flashlights, and a door that was supposed to be locked.
 
-- 识别 UE4 GVAS v2 的 `MULTIPLAYER_*` 和 `SINGLEPLAYER_*` 进度文件，更新 `MAINSAVE.sav` 的可见列表与显示名。缺失或无法解析索引时只读，请先在游戏内生成索引。
-- 每次写入前检查文件是否已在外部改变，并在存档目录的 `.MEGExpeditionArchive` 子目录备份原文件与当时的索引。已有 `.ETBSaver` 备份目录时继续沿用，旧版保存的存档路径也会自动读取。写入使用同目录临时文件替换，多个文件无法一次性原子提交。请避免游戏或云同步同时写入。
-- 如需撤销最近一次操作，请先将当前存档目录完整复制到别处。游戏仍在运行时，请在恢复期间停留在主菜单（小退）。若操作新建或重命名了文件，将新文件移出存档目录。将该次备份中的全部文件复制回原目录。较早的索引不包含之后新建的存档，请谨慎恢复。
+In this fan-made M.E.G. archive, each save is an expedition report. The cover shows the team's last known level. Inside, the roster records who made it there, what they carried, and how much sanity they had left. Copy a report to explore another route while keeping the original expedition intact.
 
-## 构建和测试
+## Getting started
 
-使用 Windows 和 .NET 10 或更高版本 SDK。在项目根目录执行以下命令。
+1. **Return to the game's main menu before editing.** Open the archive. It checks local Steam libraries and looks for saves in `%LOCALAPPDATA%\EscapeTheBackrooms\Saved\SaveGames`.
+2. If your saves are elsewhere, use **Select folder** to choose a game installation or a folder containing a copy of your saves. An installation with its own `EscapeTheBackrooms\Saved\SaveGames\MAINSAVE.sav` takes precedence over the standard location.
+3. Open a save card or choose **New save**. Use **Ctrl+F** to search by save or level and **F5** to refresh. Card dates come from file creation times, which can change when files are copied.
+4. Save your changes and reload the save in the game. If the changes do not appear, restart the game.
+
+Open the **gear** in the title bar to set the theme and language independently. Both follow Windows by default. Chinese display languages select Simplified Chinese, and all other languages select English. You can also choose **Light** or **Dark** and **English** or **简体中文**. The app remembers both settings locally.
+
+## Editing an expedition
+
+| Tab | What you can change |
+| --- | --- |
+| General | Rename a save, change difficulty, or choose the current level. Start from the base template or copy an existing save. |
+| Players & inventory | Select a known player, adjust sanity, and assign items by name or in-game ID. Use `None` for an empty slot. Leave the player list empty to let the game initialize it. |
+| Progress | Edit level completion, Hub access, elapsed time, and MEG flags. |
+| Advanced | Edit other save fields as JSON. Remove a key to restore its default. Changing raw `hex:` values can make a save unreadable. |
+
+The base template generates progress when you pick a level. Existing saves and copies keep their progress when you change levels. **Rebuild for current level** replaces completion records, Hub unlocks, times, and dropped items, and adjusts story and MEG flags.
+
+## Backups and recovery
+
+The archive supports UE4 GVAS v2 `MULTIPLAYER_*` and `SINGLEPLAYER_*` saves. It updates display names and the save list in `MAINSAVE.sav`. If the index is missing or unreadable, the archive stays read-only. Let the game create a valid index first.
+
+Before writing, the app checks for external changes and backs up the index and any original save. **Backups** opens `.MEGExpeditionArchive` inside the save folder, or the existing `.ETBSaver` folder for older installations. Each file is replaced separately. Avoid simultaneous writes from the game or a sync service.
+
+To undo the latest edit, return to the main menu and copy the entire current save folder somewhere safe. Move any newly created or renamed save out of the folder, then copy **all files from the same backup** into the save folder. An older index may omit saves created later.
+
+## Build and test
+
+Use Windows and the .NET 10 SDK or later. The desktop app uses WPF and WPF-UI 4.3.0.
 
 ```powershell
 dotnet build MEGExpeditionArchive.slnx -c Release
@@ -28,8 +52,8 @@ dotnet run --project Tests
 dotnet run --project MEGExpeditionArchive.csproj
 ```
 
-可选设置环境变量 `ETB_SAMPLE_FOLDER` 为包含 MAINSAVE 和多人存档的文件夹，在临时副本上验证真实数据。设置 `ETB_PREVIEWS` 为截图输出目录会在交互式桌面运行 WPF 窗口测试。测试使用生成的演示数据截图。
+Set `ETB_PREVIEWS` to an output directory to run the desktop tests with synthetic saves on an interactive desktop. Set `ETB_SAMPLE_FOLDER` to a folder containing `MAINSAVE.sav` and multiplayer saves to test temporary copies of real files.
 
-## 素材与参考
+## Credits
 
-应用徽章参考 [The Beginning Of The M.E.G.](https://backrooms-wiki.wikidot.com/the-beginning-of-the-m-e-g) 中的展翼鹰与立方体图案重新绘制。运行 `pwsh -STA -File tools/New-Insignia.ps1` 可重新生成多尺寸图标。
+The [app icon](Assets/MEG.ico) reinterprets the eagle and cube from [The Beginning Of The M.E.G.](https://backrooms-wiki.wikidot.com/the-beginning-of-the-m-e-g). Run `pwsh -STA -File tools/New-Insignia.ps1` to rebuild the Windows icon and README image. See [third-party notices](THIRD-PARTY-NOTICES.txt) for game artwork, level and item data, and the save template.

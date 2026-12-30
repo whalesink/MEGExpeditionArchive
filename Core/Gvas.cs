@@ -20,14 +20,14 @@ internal static class Binary
     public static byte[] TakeBytes(this BinaryReader r, int count)
     {
         if (count < 0 || count > r.BaseStream.Length - r.BaseStream.Position)
-            throw new InvalidDataException("存档数据长度异常。");
+            throw new InvalidDataException(Strings.Ui.BadLength);
         return r.ReadBytes(count);
     }
 
     public static int Count32(this BinaryReader r)
     {
         int n = r.ReadInt32();
-        return n is >= 0 and <= 100000 ? n : throw new InvalidDataException("存档集合大小异常。");
+        return n is >= 0 and <= 100000 ? n : throw new InvalidDataException(Strings.Ui.BadCount);
     }
 
     public static string Text(this BinaryReader r)
@@ -37,7 +37,7 @@ internal static class Binary
         bool wide = size < 0;
         var bytes = r.TakeBytes(wide ? checked(-2 * size) : size);
         var str = (wide ? Encoding.Unicode : Encoding.Latin1).GetString(bytes);
-        if (!str.EndsWith('\0')) throw new InvalidDataException("存档字符串损坏。");
+        if (!str.EndsWith('\0')) throw new InvalidDataException(Strings.Ui.BadString);
         return str[..^1];
     }
 
@@ -51,12 +51,12 @@ internal static class Binary
     public static void End(this BinaryReader r)
     {
         if (r.BaseStream.Position != r.BaseStream.Length)
-            throw new InvalidDataException("存档字段含未知数据，已停止写入。");
+            throw new InvalidDataException(Strings.Ui.UnknownData);
     }
 
     public static int MapCount(this BinaryReader r)
     {
-        if (r.ReadInt32() != 0) throw new InvalidDataException("不支持带删除记录的映射表。");
+        if (r.ReadInt32() != 0) throw new InvalidDataException(Strings.Ui.UnsupportedMap);
         return r.Count32();
     }
 }
@@ -139,7 +139,7 @@ internal sealed class Fields : List<Tag>
     {
         if (Find(name) is { } existing)
         {
-            if (existing.Type != type) throw new InvalidDataException($"字段 {name} 类型不匹配。");
+            if (existing.Type != type) throw new InvalidDataException(Strings.Ui.WrongType(name));
             return existing;
         }
         var meta = Binary.Pack(w =>
@@ -168,10 +168,10 @@ internal sealed class Gvas(byte[] header, Fields fields, byte[] tail, string cla
     {
         using var r = data.Reader();
         if (r.ReadUInt32() != 0x53415647 || r.ReadInt32() != 2)
-            throw new InvalidDataException("不是支持的 UE4 GVAS 存档。");
+            throw new InvalidDataException(Strings.Ui.BadFormat);
         r.TakeBytes(14);
         r.Text();
-        if (r.ReadInt32() != 3) throw new InvalidDataException("不支持此存档版本。");
+        if (r.ReadInt32() != 3) throw new InvalidDataException(Strings.Ui.BadVersion);
         r.TakeBytes(r.Count32() * 20);
         string type = r.Text();
         var header = data[..(int)r.BaseStream.Position];

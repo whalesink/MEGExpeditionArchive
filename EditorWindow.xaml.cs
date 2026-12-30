@@ -31,12 +31,12 @@ public partial class EditorWindow
         PlayerPicker.ItemsSource = players;
         Difficulty.ItemsSource = Catalog.Difficulties;
         bool create = original == null;
-        Heading.Text = create ? "新建存档" : "编辑存档";
-        ApplyButton.Content = create ? "创建存档" : "保存更改";
+        Heading.Text = create ? Strings.Ui.NewSave : Strings.Ui.EditSave;
+        ApplyButton.Content = create ? Strings.Ui.CreateSave : Strings.Ui.SaveChanges;
         DeleteButton.Visibility = create ? Visibility.Collapsed : Visibility.Visible;
         Templates.Visibility = create ? Visibility.Visible : Visibility.Collapsed;
-        Templates.Items.Add("基础模板  ·  Level 0");
-        foreach (var entry in entries) Templates.Items.Add($"复制自  ·  {entry}");
+        Templates.Items.Add(Strings.Ui.BaseTemplate);
+        foreach (var entry in entries) Templates.Items.Add(Strings.Ui.CopyFrom(entry));
         loading = true;
         Templates.SelectedIndex = 0;
         LoadSave(original);
@@ -62,7 +62,7 @@ public partial class EditorWindow
         loading = true;
         game = next;
         automatic = source == null;
-        SaveName.Text = source == null ? "" : source.Title + (original == null ? " - 副本" : "");
+        SaveName.Text = source == null ? "" : source.Title + (original == null ? Strings.Ui.CopySuffix : "");
         Difficulty.SelectedItem = source?.Difficulty ?? game.Difficulty;
         CurrentLevel.ItemsSource = Catalog.Levels.Append(game.Current).Distinct().ToArray();
         CurrentLevel.SelectedItem = game.Current;
@@ -81,7 +81,7 @@ public partial class EditorWindow
         if (loading || Templates.SelectedIndex == templateIndex) return;
         int index = Templates.SelectedIndex;
         if (string.IsNullOrWhiteSpace(SaveName.Text) && players.Count == 0 && automatic ||
-            MessageBox.Show(this, "切换模板将重置本次编辑，是否继续？", "切换模板",
+            MessageBox.Show(this, Strings.Ui.SwitchPrompt, Strings.Ui.SwitchTemplate,
                 MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes)
         {
             try
@@ -107,14 +107,13 @@ public partial class EditorWindow
         var level = (Level)CurrentLevel.SelectedItem;
         Preview.ImageSource = new BitmapImage(new Uri("pack://application:,,," + level.Image));
         PreviewTitle.Text = level.Label;
-        LevelHint.Text = automatic ? "基础模板会随关卡选择生成进度。请先选定关卡，再微调通关与解锁状态。"
-            : "切换关卡会保留原有进度。如需同步解锁前置关卡，请在“关卡进度”中重建。";
+        LevelHint.Text = automatic ? Strings.Ui.AutoHint : Strings.Ui.ManualHint;
     }
 
     private void Rebuild(object sender, RoutedEventArgs e)
     {
-        if (MessageBox.Show(this, "重建将替换各关卡的通关、Hub、用时和关卡内掉落物记录，并调整 MEG 和主线状态。继续吗？",
-            "重建进度", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes)
+        if (MessageBox.Show(this, Strings.Ui.RebuildPrompt,
+            Strings.Ui.RebuildTitle, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes)
             Generate((Level)CurrentLevel.SelectedItem);
     }
 
@@ -168,7 +167,7 @@ public partial class EditorWindow
         {
             if (!ProgressTable.CommitEdit(DataGridEditingUnit.Cell, true) || !ProgressTable.CommitEdit(DataGridEditingUnit.Row, true)
                 || game.Progress.Any(row => !float.IsFinite(row.Time)))
-                throw new InvalidDataException("请检查关卡用时。");
+                throw new InvalidDataException(Strings.Ui.InvalidTime);
             foreach (var player in players)
             {
                 player.Key = player.Key.Trim();
@@ -177,7 +176,7 @@ public partial class EditorWindow
                     var key = knownKeys.FirstOrDefault(k => k.StartsWith(player.Key + "_+_|", StringComparison.Ordinal));
                     if (key != null) player.Key = key;
                     else if (!knownKeys.Contains(player.Key))
-                        throw new InvalidDataException("未识别到此 Steam ID 对应的玩家，请填写完整的 Steam ID_+_|EOS ID。");
+                        throw new InvalidDataException(Strings.Ui.UnknownPlayer);
                 }
             }
             var output = game.WithDetails(players);
@@ -207,5 +206,5 @@ public partial class EditorWindow
         catch (Exception ex) { Error(ex); }
     }
 
-    private void Error(Exception ex) => MessageBox.Show(this, ex.Message, "无法完成操作", MessageBoxButton.OK, MessageBoxImage.Warning);
+    private void Error(Exception ex) => MessageBox.Show(this, ex.Message, Strings.Ui.CannotComplete, MessageBoxButton.OK, MessageBoxImage.Warning);
 }

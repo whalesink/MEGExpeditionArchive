@@ -21,16 +21,22 @@ public sealed class WindowTests
         {
             try
             {
-                var app = new App { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+                using var fixture = new StorageTests();
+                var app = new App
+                {
+                    ShutdownMode = ShutdownMode.OnExplicitShutdown,
+                    SettingsPath = Path.Combine(fixture.Library.Folder, "preferences.json")
+                };
                 app.InitializeComponent();
-                App.ApplyAccent();
+                SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(app.Dispatcher));
+                new Preferences(ThemeChoice.Dark, LanguageChoice.Chinese).Save(app.SettingsPath);
                 app.DispatcherUnhandledException += (_, args) =>
                 {
                     completion.TrySetException(args.Exception);
                     args.Handled = true;
                     Dispatcher.ExitAllFrames();
                 };
-                Run(output);
+                Run(output, fixture.Library);
                 app.Shutdown();
                 completion.TrySetResult();
             }
@@ -48,13 +54,14 @@ public sealed class WindowTests
         Dispatcher.PushFrame(frame);
     }
 
-    private static void Run(string output)
+    private static void Run(string output, SaveLibrary library)
     {
         Directory.CreateDirectory(output);
-        void Snapshot(Window window, string name)
+        void Snapshot(Window window, string name) => Render((FrameworkElement)window.Content, name);
+
+        void Render(FrameworkElement visual, string name)
         {
             Pump();
-            var visual = (FrameworkElement)window.Content;
             visual.UpdateLayout();
             var bitmap = new RenderTargetBitmap((int)visual.ActualWidth, (int)visual.ActualHeight, 96, 96, PixelFormats.Pbgra32);
 
@@ -65,8 +72,6 @@ public sealed class WindowTests
             png.Save(stream);
         }
 
-        using var fixture = new StorageTests();
-        var library = fixture.Library;
         string[] ids = ["GarageLevel2", "TopFloor", "LevelFun", "Poolrooms", "TheHub", "Level0"];
         for (int i = 0; i < ids.Length; ++i)
         {
@@ -80,7 +85,8 @@ public sealed class WindowTests
         }
         var entries = library.Scan();
         var home = new MainWindow(new GameLocation(null, library.Folder));
-        home.Show();
+        Application.Current.MainWindow = home;
+        Pump();
         for (int i = 0; i < 100 && home.Cards.Items.Count == 0; i++) { Pump(); Thread.Sleep(10); }
         Assert.Equal(ids.Length, home.Cards.Items.Count);
         Assert.Same(App.Insignia, home.Icon);
@@ -113,6 +119,65 @@ public sealed class WindowTests
         };
         Assert.False(confirm.ShowDialog());
         editor.Close();
+
+        void Choose(object choice)
+        {
+            home.SettingsButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Pump();
+            var menu = home.SettingsButton.ContextMenu;
+            Assert.True(menu.IsOpen);
+            var items = menu.Items.OfType<MenuItem>().ToList();
+            Assert.Equal(2, items.Count(i => i.IsChecked));
+            if (choice.Equals(LanguageChoice.English))
+            {
+                Thread.Sleep(200);
+                Render((FrameworkElement)PresentationSource.FromVisual(menu).RootVisual, "settings");
+            }
+            menu.IsOpen = false;
+            items.Single(i => Equals(i.Tag, choice)).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            for (int i = 0; i < 100 && !home.SettingsButton.IsEnabled; i++) { Pump(); Thread.Sleep(10); }
+            Assert.True(home.SettingsButton.IsEnabled);
+            Pump();
+        }
+
+        Assert.Equal("M.E.G. 探索行动档案库", home.Title);
+        var missing = new SaveLibrary(Path.Combine(library.Folder, "missing"));
+        missing.Scan();
+        Assert.StartsWith("只读模式", Assert.Single(missing.Warnings));
+        var dark = ((SolidColorBrush)home.Background).Color;
+        Choose(ThemeChoice.Light);
+        Assert.NotEqual(dark, ((SolidColorBrush)home.Background).Color);
+        home.Search.Text = "探索记录 2";
+        Choose(LanguageChoice.English);
+        Assert.Equal("M.E.G. Expedition Archive", home.Title);
+        Assert.Equal("New save", home.CreateButton.Content);
+        missing.Scan();
+        Assert.StartsWith("Read-only", Assert.Single(missing.Warnings));
+        Assert.Single(home.Cards.Items.Cast<Entry>());
+        var app = (App)Application.Current;
+        Assert.Equal(new Preferences(ThemeChoice.Light, LanguageChoice.English), Preferences.Load(app.SettingsPath));
+        home.Search.Clear();
+        home.Width = 790;
+        Snapshot(home, "light-home");
+        var english = new EditorWindow(library, entries, entries[1]) { Owner = home, Width = 720 };
+        english.Show();
+        Assert.Equal("Edit save", english.Heading.Text);
+        Snapshot(english, "light-basic");
+        english.Tabs.SelectedIndex = 1;
+        Snapshot(english, "light-players");
+        english.Tabs.SelectedIndex = 2;
+        Snapshot(english, "light-progress");
+        Assert.Equal("Completed", english.ProgressTable.Columns[1].Header);
+        english.Close();
+        Choose(ThemeChoice.Dark);
+        Assert.Equal(dark, ((SolidColorBrush)home.Background).Color);
+        Choose(LanguageChoice.Chinese);
+        Assert.Equal("新建存档", home.CreateButton.Content);
+        Choose(LanguageChoice.System);
+        Choose(ThemeChoice.System);
+        Assert.Equal(new Preferences(), Preferences.Load(app.SettingsPath));
+        Assert.Equal(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh"
+            ? "新建存档" : "New save", home.CreateButton.Content);
         var edit = new EditorWindow(library, entries, entries[0]) { Owner = home };
         edit.ContentRendered += (_, _) =>
         {

@@ -58,14 +58,14 @@ internal sealed class Player
     public void Write(BinaryWriter w)
     {
         if (string.IsNullOrWhiteSpace(Key) || Key.Contains('\0'))
-            throw new InvalidDataException("请填写玩家 ID。");
+            throw new InvalidDataException(Strings.Ui.MissingPlayer);
         w.Text(Key);
         // Always start from the input, including when retrying a failed save.
         var fields = Fields.Read(sourceBytes.Reader());
         if (fields.Find(Health)?.Number != Sanity)
         {
             if (!float.IsFinite(Sanity) || Sanity is < 0 or > 100)
-                throw new InvalidDataException("理智值应在 0 到 100 之间。");
+                throw new InvalidDataException(Strings.Ui.InvalidSanity);
             fields.Ensure(Health, "FloatProperty").Number = Sanity;
         }
         var items = Slots.Select(s => string.IsNullOrWhiteSpace(s.Item) ? "None" : s.Item.Trim()).ToList();
@@ -99,7 +99,7 @@ internal sealed class GameSave
     {
         file = Gvas.Read(bytes);
         if (!file.ClassName.Contains("SaveGame") || file.ClassName.Contains("MySaveGame"))
-            throw new InvalidDataException("请选择游戏进度存档。");
+            throw new InvalidDataException(Strings.Ui.NotProgress);
     }
 
     public void LoadDetails()
@@ -131,7 +131,7 @@ internal sealed class GameSave
         if (!initialPlayers.SequenceEqual(data))
         {
             if (list.Select(p => p.Key).Distinct(StringComparer.OrdinalIgnoreCase).Count() != list.Count)
-                throw new InvalidDataException("玩家 ID 重复。");
+                throw new InvalidDataException(Strings.Ui.DuplicatePlayer);
             if (list.Count == 0) copy.Root.RemoveAll(t => t.Name == "PlayerData");
             else copy.Root.Ensure("PlayerData", "MapProperty", "StrProperty", "StructProperty").Data = data;
         }
@@ -148,7 +148,7 @@ internal sealed class GameSave
             "E_Difficulty::NewEnumerator0" => "Easy",
             "E_Difficulty::NewEnumerator1" => "Hard",
             "E_Difficulty::NewEnumerator2" => "Nightmare",
-            _ => throw new InvalidDataException("无法识别存档难度。")
+            _ => throw new InvalidDataException(Strings.Ui.UnknownDifficulty)
         };
         set
         {
@@ -158,7 +158,7 @@ internal sealed class GameSave
                 int index = value switch
                 {
                     "Easy" => 0, "Hard" => 1, "Nightmare" => 2,
-                    _ => throw new InvalidDataException("无效难度。")
+                    _ => throw new InvalidDataException(Strings.Ui.InvalidDifficulty)
                 };
                 Root.Ensure("Difficulty", "ByteProperty", "E_Difficulty").Text = $"E_Difficulty::NewEnumerator{index}";
             }

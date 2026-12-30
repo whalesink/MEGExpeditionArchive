@@ -8,7 +8,7 @@ public partial class ConfirmDelete
     public ConfirmDelete(string title)
     {
         InitializeComponent();
-        Details.Text = $"“{title}”将从游戏和存档列表中移除。删除前会自动备份存档和索引。";
+        Details.Text = Strings.Ui.DeleteDetails(title);
     }
 
     private void FocusCancel(object? sender, EventArgs e) => Keyboard.Focus(CancelButton);
