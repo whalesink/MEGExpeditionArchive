@@ -75,7 +75,7 @@ public sealed class WindowTests
             game.GenerateProgress(Level.Lookup(ids[i]));
             var player = new Player("12345678901234567_+_|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
             player.Slots[0].Item = "Flashlight";
-            game.UpdateDetails([player]);
+            game = game.WithDetails([player]);
             library.Save(null, "探索记录 " + (i + 1), game);
         }
         var entries = library.Scan();
@@ -84,6 +84,9 @@ public sealed class WindowTests
         for (int i = 0; i < 100 && home.Cards.Items.Count == 0; i++) { Pump(); Thread.Sleep(10); }
         Assert.Equal(ids.Length, home.Cards.Items.Count);
         Snapshot(home, "home");
+        home.Width = 790;
+        Snapshot(home, "narrow");
+        home.Width = 1110;
         var editor = new EditorWindow(library, entries, entries[1]) { Owner = home };
         editor.Show();
         Snapshot(editor, "basic");
@@ -94,17 +97,43 @@ public sealed class WindowTests
         Snapshot(editor, "progress");
 
         var confirm = new ConfirmDelete("探索记录") { Owner = editor };
-        confirm.Show();
-        Snapshot(confirm, "confirm");
-        Assert.Same(confirm.CancelButton, Keyboard.FocusedElement);
-        confirm.Close();
+        confirm.ContentRendered += (_, _) =>
+        {
+            Snapshot(confirm, "confirm");
+            Assert.Same(confirm.CancelButton, Keyboard.FocusedElement);
+            ((System.Windows.Automation.Provider.IInvokeProvider)
+                new System.Windows.Automation.Peers.ButtonAutomationPeer(confirm.CancelButton)).Invoke();
+        };
+        Assert.False(confirm.ShowDialog());
         editor.Close();
+        var edit = new EditorWindow(library, entries, entries[0]) { Owner = home };
+        edit.ContentRendered += (_, _) =>
+        {
+            edit.SaveName.Text = "修改后";
+            edit.Difficulty.SelectedItem = "Nightmare";
+            edit.Tabs.SelectedIndex = 1;
+            edit.SanitySlider.Value = 33;
+            edit.ApplyButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        };
+        Assert.True(edit.ShowDialog());
+        var edited = library.Scan().Single(e => e.Title == "修改后");
+        Assert.Equal("Nightmare", edited.Difficulty);
+        var parsed = new GameSave(edited.Bytes);
+        parsed.LoadDetails();
+        Assert.Equal(33, Assert.Single(parsed.Players).Sanity);
         var create = new EditorWindow(library, entries, null) { Owner = home };
-        create.Show();
-        create.CurrentLevel.SelectedItem = Level.Lookup("LevelFun");
-        Pump();
-        Assert.True(create.ProgressTable.Items.Count > 1);
-        create.Close();
+        create.ContentRendered += (_, _) =>
+        {
+            create.CurrentLevel.SelectedItem = Level.Lookup("LevelFun");
+            create.SaveName.Text = "新建存档";
+            create.Difficulty.SelectedItem = "Hard";
+            Assert.True(create.ProgressTable.Items.Count > 1);
+            create.ApplyButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        };
+        Assert.True(create.ShowDialog());
+        var created = library.Scan().Single(e => e.Title == "新建存档");
+        Assert.Equal("Hard", created.Difficulty);
+        Assert.Equal("LevelFun", created.Level.Id);
         home.Close();
     }
 }

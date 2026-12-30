@@ -99,8 +99,11 @@ internal sealed class SaveLibrary(string folder)
                 var bytes = File.ReadAllBytes(path);
                 var save = new GameSave(bytes);
                 var fallback = match.Groups[2].Value;
+                string difficulty = save.Properties.Find("Difficulty") == null
+                    ? Catalog.Difficulties.FirstOrDefault(d => d.Equals(match.Groups[3].Value, StringComparison.OrdinalIgnoreCase)) ?? "Normal"
+                    : save.Difficulty;
                 entries.Add(new(slot, registry?.Title(slot, fallback) ?? fallback, File.GetCreationTime(path),
-                    File.GetLastWriteTime(path), save.Difficulty, save.Current, bytes));
+                    File.GetLastWriteTime(path), difficulty, save.Current, bytes));
             }
             catch (Exception ex) { Warnings.Add($"{slot} · {ex.Message}"); }
         }

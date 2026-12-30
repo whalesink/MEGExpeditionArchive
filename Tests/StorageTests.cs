@@ -43,7 +43,7 @@ public sealed class StorageTests : IDisposable
         game.GenerateProgress(Level.Lookup(id));
         var player = new Player("123_+_|abcdef") { Sanity = 42 };
         player.Slots[11].Item = "Flashlight";
-        game.UpdateDetails([player]);
+        game = game.WithDetails([player]);
         library.Save(null, "联机_测试", game);
         var entry = Assert.Single(library.Scan());
         Assert.Equal(difficulty, entry.Difficulty);
@@ -90,6 +90,39 @@ public sealed class StorageTests : IDisposable
     }
 
     [Fact]
+    public void DirectorySelectionAndDamageIsolation()
+    {
+        Assert.Equal(folder, GameLocation.Select(folder).Saves);
+        string install = Directory.CreateDirectory(Path.Combine(folder, "game")).FullName;
+        File.WriteAllBytes(Path.Combine(install, "Backrooms.exe"), []);
+        Assert.Equal(install, GameLocation.Select(install).Install);
+        File.WriteAllBytes(Path.Combine(folder, "SINGLEPLAYER_test_Hard.sav"), Catalog.Template);
+        File.WriteAllBytes(Path.Combine(folder, "MULTIPLAYER_broken_Normal.sav"), [1, 2, 3]);
+        File.WriteAllBytes(Path.Combine(folder, "BlockedPlayers.sav"), [4]);
+        var entry = Assert.Single(library.Scan());
+        Assert.Equal("Hard", entry.Difficulty);
+        Assert.Single(library.Warnings);
+    }
+
+    [Fact]
+    public void TemplateDoesNotInheritEditsFromCopies()
+    {
+        var game = new GameSave(Catalog.Template);
+        game.LoadDetails();
+        var player = new Player("Test") { Sanity = 14 };
+        var draft = game.WithDetails([player]);
+        StateJson.Apply(draft.Properties, """{"KeysFound":3,"FoundFirstKey":true}""");
+        Assert.True(draft.Properties.Find("FoundFirstKey")!.Flag);
+        Assert.Equal(3, BitConverter.ToInt32(draft.Properties.Find("KeysFound")!.Data));
+        draft.LoadDetails();
+        draft.Players[0].Slots[0].Item = "UnknownItem";
+        var other = draft.WithDetails(draft.Players);
+        other.LoadDetails();
+        Assert.Equal("UnknownItem", other.Players[0].Slots[0].Item);
+        Assert.True(Catalog.Template.SequenceEqual(game.Write()));
+    }
+
+    [Fact]
     public void RoundTripLocalSamples()
     {
         if (Environment.GetEnvironmentVariable("ETB_SAMPLE_FOLDER") is not { } source) return;
@@ -102,7 +135,8 @@ public sealed class StorageTests : IDisposable
         {
             var game = new GameSave(entry.Bytes);
             game.LoadDetails();
-            game.UpdateDetails(game.Players);
+            game = game.WithDetails(game.Players);
+            StateJson.Apply(game.Properties, StateJson.Export(game.Properties));
             Assert.True(entry.Bytes.SequenceEqual(game.Write()));
             game.Difficulty = "Nightmare";
             library.Save(entry, "测试副本", game);

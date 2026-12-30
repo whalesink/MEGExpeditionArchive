@@ -123,18 +123,21 @@ internal sealed class GameSave
         foreach (var player in list) player.Write(w);
     });
 
-    public void UpdateDetails(IReadOnlyList<Player> list)
+    public GameSave WithDetails(IReadOnlyList<Player> list)
     {
+        // Stage writes on a copy so validation errors never taint the editor.
+        var copy = new GameSave(Write());
         var data = PlayerBytes(list);
         if (!initialPlayers.SequenceEqual(data))
         {
             if (list.Select(p => p.Key).Distinct(StringComparer.OrdinalIgnoreCase).Count() != list.Count)
                 throw new InvalidDataException("玩家 ID 重复。");
-            if (list.Count == 0) Root.RemoveAll(t => t.Name == "PlayerData");
-            else Root.Ensure("PlayerData", "MapProperty", "StrProperty", "StructProperty").Data = data;
+            if (list.Count == 0) copy.Root.RemoveAll(t => t.Name == "PlayerData");
+            else copy.Root.Ensure("PlayerData", "MapProperty", "StrProperty", "StructProperty").Data = data;
         }
         if (progress != null)
-            Root.Ensure("LevelsCompleted", "ArrayProperty", "StructProperty").Data = progress.Write();
+            copy.Root.Ensure("LevelsCompleted", "ArrayProperty", "StructProperty").Data = progress.Write();
+        return copy;
     }
 
     public string Difficulty

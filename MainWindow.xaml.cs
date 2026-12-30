@@ -15,7 +15,13 @@ public partial class MainWindow
     private List<Entry> entries = [];
     private bool loading;
 
-    public MainWindow() => InitializeComponent();
+    public MainWindow()
+    {
+        InitializeComponent();
+        Height = Math.Min(Height, SystemParameters.WorkArea.Height);
+        Width = Math.Min(Width, SystemParameters.WorkArea.Width);
+    }
+
     internal MainWindow(GameLocation initial) : this() => location = initial;
 
     private async void OnLoaded(object sender, RoutedEventArgs e) => await Reload();

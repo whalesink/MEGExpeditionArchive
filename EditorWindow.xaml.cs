@@ -63,7 +63,7 @@ public partial class EditorWindow
         game = next;
         automatic = source == null;
         SaveName.Text = source == null ? "" : source.Title + (original == null ? " - 副本" : "");
-        Difficulty.SelectedItem = game.Difficulty;
+        Difficulty.SelectedItem = source?.Difficulty ?? game.Difficulty;
         CurrentLevel.ItemsSource = Catalog.Levels.Append(game.Current).Distinct().ToArray();
         CurrentLevel.SelectedItem = game.Current;
         players.Clear();
@@ -122,13 +122,13 @@ public partial class EditorWindow
     {
         game.GenerateProgress(level);
         RefreshProgress();
-        Advanced.Text = StateJson.Export(game.Properties);
     }
 
     private void RefreshProgress()
     {
         ProgressTable.ItemsSource = game.Progress;
         MainEnding.IsChecked = game.Properties.Find("HasCompletedMainEnding")?.Flag == true;
+        Fun.IsChecked = game.Properties.Find("UnlockedFun")?.Flag == true;
         Meg.IsChecked = game.Properties.Find("IsMEGUnlocked")?.Flag == true;
         Power.IsChecked = game.Properties.Find("IsMEGPowerOn")?.Flag == true;
         Security.IsChecked = game.Properties.Find("IsMEGSecurityUnlocked")?.Flag == true;
@@ -180,10 +180,10 @@ public partial class EditorWindow
                         throw new InvalidDataException("未识别到此 Steam ID 对应的玩家，请填写完整的 Steam ID_+_|EOS ID。");
                 }
             }
-            game.UpdateDetails(players);
-            var output = new GameSave(game.Write());
+            var output = game.WithDetails(players);
             StateJson.Apply(output.Properties, Advanced.Text);
             output.Difficulty = (string)Difficulty.SelectedItem;
+            output.Properties.SetFlag("UnlockedFun", Fun.IsChecked == true);
             var target = (Level)CurrentLevel.SelectedItem;
             if (output.Current != target) output.Current = target;
             output.Properties.SetFlag("HasCompletedMainEnding", MainEnding.IsChecked == true);

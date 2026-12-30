@@ -101,10 +101,17 @@
                         <ui:Button Content="按当前关卡重建进度" DockPanel.Dock="Right" Click="Rebuild"/>
                         <StackPanel VerticalAlignment="Center">
                             <WrapPanel>
-                                <CheckBox x:Name="MainEnding" Content="完成主线"/>
-                                <CheckBox x:Name="Meg" Content="MEG 门禁"/>
-                                <CheckBox x:Name="Power" Content="MEG 供电"/>
-                                <CheckBox x:Name="Security" Content="MEG 安保"/>
+                                <WrapPanel.Resources>
+                                    <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+                                        <Setter Property="Padding" Value="0,4,6,4"/>
+                                        <Setter Property="Margin" Value="0,0,6,0"/>
+                                    </Style>
+                                </WrapPanel.Resources>
+                                <CheckBox MinWidth="0" x:Name="MainEnding" Content="完成主线"/>
+                                <CheckBox MinWidth="0" x:Name="Fun" Content="解锁 Fun"/>
+                                <CheckBox MinWidth="0" x:Name="Meg" Content="MEG 门禁"/>
+                                <CheckBox MinWidth="0" x:Name="Power" Content="MEG 供电"/>
+                                <CheckBox MinWidth="0" x:Name="Security" Content="MEG 安保"/>
                             </WrapPanel>
                         </StackPanel>
                     </DockPanel>

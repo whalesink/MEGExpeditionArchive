@@ -7,7 +7,7 @@ namespace ETBSaver.Core;
 internal static class StateJson
 {
     private static bool Managed(string name) => name is "PlayerData" or "Difficulty" or "CurrentLevel"
-        or "LevelsCompleted" or "IsMEGUnlocked" or "IsMEGPowerOn" or "IsMEGSecurityUnlocked" or "HasCompletedMainEnding";
+        or "LevelsCompleted" or "IsMEGUnlocked" or "IsMEGPowerOn" or "IsMEGSecurityUnlocked" or "HasCompletedMainEnding" or "UnlockedFun";
 
     private static JsonNode? Value(Tag t) => t.Type switch
     {
