@@ -25,7 +25,7 @@
             </DockPanel>
         </Border>
         <TextBlock DockPanel.Dock="Bottom" Margin="30,10,30,16" Foreground="{StaticResource Muted}" FontSize="12"
-                   Text="请先退出游戏。写入前会自动备份原存档及 MAINSAVE.sav。"/>
+                   TextWrapping="Wrap" Text="返回游戏主菜单（小退）即可。若更改未生效，再完全退出（大退）并重启游戏。写入前会自动备份原存档及 MAINSAVE.sav。"/>
         <TabControl x:Name="Tabs" Margin="26,0">
             <TabItem Padding="14,9" Header="基本信息">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
