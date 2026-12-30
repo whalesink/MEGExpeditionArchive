@@ -6,7 +6,7 @@ namespace ETBSaver.Core;
 
 internal record Level(string Id, string Title, string? Display)
 {
-    public string Image => $"/Assets/Levels/{(Display == null && !Catalog.Levels.Contains(this) ? "None" : Id)}.jpg";
+    public string Image => $"/ETBSaver;component/Assets/Levels/{(Display == null && !Catalog.Levels.Contains(this) ? "None" : Id)}.jpg";
     public string Label => Id is "Pipes1" or "Pipes2" ? $"{Title} ({Id[^1]})" : Title;
     public static Level Lookup(string id) => Catalog.Levels.FirstOrDefault(x => x.Id == id) ?? new(id, id, null);
 }
@@ -38,7 +38,7 @@ internal sealed class Player
 {
     private const string Inventory = "Inventory_12_EFA3897B4BF0E95A13FE30BACF8B1DB4";
     private const string Health = "Sanity_6_A5AFAB454F51CC63745A669BD7E629F6";
-    private readonly Fields fields;
+    private readonly byte[] sourceBytes;
     private readonly List<string> original;
     public string Key { get; set; }
     public float Sanity { get; set; }
@@ -47,7 +47,8 @@ internal sealed class Player
     public Player(string key, Fields? source = null)
     {
         Key = key;
-        fields = source ?? [];
+        var fields = source ?? [];
+        sourceBytes = Binary.Pack(fields.Write);
         Sanity = fields.Find(Health)?.Number ?? 100;
         original = fields.Find(Inventory)?.Strings() ?? [];
         Slots = Enumerable.Range(0, Math.Max(12, original.Count))
@@ -59,6 +60,8 @@ internal sealed class Player
         if (string.IsNullOrWhiteSpace(Key) || Key.Contains('\0'))
             throw new InvalidDataException("请填写玩家 ID。");
         w.Text(Key);
+        // Always start from the input, including when retrying a failed save.
+        var fields = Fields.Read(sourceBytes.Reader());
         if (fields.Find(Health)?.Number != Sanity)
         {
             if (!float.IsFinite(Sanity) || Sanity is < 0 or > 100)

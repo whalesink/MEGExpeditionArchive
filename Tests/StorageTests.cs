@@ -8,6 +8,7 @@ public sealed class StorageTests : IDisposable
     private readonly string folder = Directory.CreateTempSubdirectory("ETBSaver-").FullName;
     private string Main => Path.Combine(folder, "MAINSAVE.sav");
     private readonly SaveLibrary library;
+    internal SaveLibrary Library => library;
 
     public StorageTests()
     {

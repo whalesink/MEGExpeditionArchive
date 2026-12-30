@@ -1,0 +1,16 @@
+<ui:FluentWindow x:Class="ETBSaver.ConfirmDelete"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Title="删除存档" Width="440" SizeToContent="Height" ResizeMode="NoResize"
+    WindowStartupLocation="CenterOwner" Background="{StaticResource CanvasBrush}"
+    FocusManager.FocusedElement="{Binding ElementName=CancelButton}" ContentRendered="FocusCancel">
+    <Border Background="{StaticResource CanvasBrush}" Padding="26"><StackPanel>
+        <TextBlock Text="确定删除此存档？" FontWeight="SemiBold" FontSize="21"/>
+        <TextBlock x:Name="Details" TextWrapping="Wrap" Margin="0,14,0,24" Foreground="{StaticResource Muted}"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <ui:Button x:Name="CancelButton" IsCancel="True" IsDefault="True" Content="取消" Width="96"/>
+            <ui:Button Appearance="Danger" Content="确认删除" Width="96" Margin="10,0,0,0" Click="Confirm"/>
+        </StackPanel>
+    </StackPanel></Border>
+</ui:FluentWindow>
