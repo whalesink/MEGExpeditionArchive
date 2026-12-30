@@ -1,0 +1,199 @@
+using System.IO;
+using System.Text.RegularExpressions;
+
+namespace ETBSaver.Core;
+
+internal sealed record Entry(string Slot, string Title, DateTime Created, DateTime Modified,
+                             string Difficulty, Level Level, byte[] Bytes)
+{
+    public string DateText => $"创建于 {Created:yyyy.MM.dd  HH:mm}";
+    public string Mode => Slot.Split('_')[0];
+    public string Filename => Slot + ".sav";
+    public override string ToString() => $"{Title}  ·  {Difficulty}  ·  {Level.Title}";
+}
+
+internal sealed class RegistrySave
+{
+    private readonly Gvas file;
+    private readonly List<string> visible;
+    private readonly Dictionary<string, string> names = new(StringComparer.OrdinalIgnoreCase);
+
+    public RegistrySave(byte[] bytes)
+    {
+        file = Gvas.Read(bytes);
+        if (!file.ClassName.Contains("MySaveGame"))
+            throw new InvalidDataException("MAINSAVE.sav 类型不正确。");
+        visible = file.Fields.Find("SingleplayerSaves")?.Strings() ?? [];
+        if (file.Fields.Find("SaveDisplayNamesLookup") is not { } map) return;
+        using var r = map.Data.Reader();
+        int count = r.MapCount();
+        for (int i = 0; i < count; i++) names.Add(r.Text(), r.Text());
+        r.End();
+    }
+
+    public string Title(string slot, string fallback) =>
+        names.TryGetValue(slot, out var name) && !string.IsNullOrWhiteSpace(name) ? name : fallback;
+
+    public byte[] Change(string? old, string? next, string title)
+    {
+        if (old != null)
+        {
+            visible.RemoveAll(s => s.Equals(old, StringComparison.OrdinalIgnoreCase));
+            names.Remove(old);
+        }
+        if (next != null)
+        {
+            if (visible.Contains(next, StringComparer.OrdinalIgnoreCase) || names.ContainsKey(next))
+                throw new IOException("此名称和难度已在游戏索引中使用，请更换名称。");
+            visible.Insert(0, next);
+            names.Add(next, title);
+        }
+        file.Fields.Ensure("SingleplayerSaves", "ArrayProperty", "StrProperty").SetStrings(visible);
+        file.Fields.Ensure("SaveDisplayNamesLookup", "MapProperty", "StrProperty", "StrProperty").Data =
+            Binary.Pack(w =>
+            {
+                w.Write(0);
+                w.Write(names.Count);
+                foreach (var pair in names)
+                {
+                    w.Text(pair.Key);
+                    w.Text(pair.Value);
+                }
+            });
+        return file.Write();
+    }
+}
+
+internal sealed class SaveLibrary(string folder)
+{
+    private static readonly Regex Pattern = new(@"^(MULTIPLAYER|SINGLEPLAYER)_(.+)_([^_]+)$", RegexOptions.IgnoreCase);
+    public string Folder { get; } = Path.GetFullPath(folder);
+    public string Backups => Path.Combine(Folder, ".ETBSaver");
+    private string Main => Path.Combine(Folder, "MAINSAVE.sav");
+    private byte[]? indexBytes;
+    public List<string> Warnings { get; } = [];
+
+    public List<Entry> Scan()
+    {
+        Warnings.Clear();
+        indexBytes = null;
+        List<Entry> entries = [];
+        RegistrySave? registry = null;
+        try
+        {
+            if (!File.Exists(Main)) throw new IOException("未找到 MAINSAVE.sav，请先进入游戏生成存档索引。");
+            var bytes = File.ReadAllBytes(Main);
+            registry = new(bytes);
+            indexBytes = bytes;
+        }
+        catch (Exception ex) { Warnings.Add($"只读模式 · {ex.Message}"); }
+        if (!Directory.Exists(Folder)) return entries;
+
+        foreach (var path in Directory.EnumerateFiles(Folder, "*.sav"))
+        {
+            var slot = Path.GetFileNameWithoutExtension(path);
+            var match = Pattern.Match(slot);
+            if (!match.Success) continue;
+            try
+            {
+                var bytes = File.ReadAllBytes(path);
+                var save = new GameSave(bytes);
+                var fallback = match.Groups[2].Value;
+                entries.Add(new(slot, registry?.Title(slot, fallback) ?? fallback, File.GetCreationTime(path),
+                    File.GetLastWriteTime(path), save.Difficulty, save.Current, bytes));
+            }
+            catch (Exception ex) { Warnings.Add($"{slot} · {ex.Message}"); }
+        }
+        return entries.OrderByDescending(e => e.Modified).ToList();
+    }
+
+    public void Save(Entry? original, string name, GameSave game)
+    {
+        name = name.Trim();
+        if (name.Length is 0 or > 100 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+            throw new InvalidDataException("请填写 1–100 字的存档名称，避免文件名禁用字符。");
+        string stem = original != null && name == original.Title
+            ? original.Slot[..original.Slot.LastIndexOf('_')]
+            : $"{original?.Mode ?? "MULTIPLAYER"}_{name}";
+        string slot = $"{stem}_{game.Difficulty}";
+        var bytes = game.Write();
+        _ = new GameSave(bytes).Difficulty;
+        Apply(original, slot, name, bytes);
+    }
+
+    public void Delete(Entry entry) => Apply(entry, null, "", null);
+
+    private static void Verify(string path, byte[] expected)
+    {
+        if (!File.Exists(path) || !File.ReadAllBytes(path).SequenceEqual(expected))
+            throw new IOException("存档已在外部改变，请刷新后重试。");
+    }
+
+    private static void Replace(string path, byte[] bytes, bool overwrite, DateTime? created = null)
+    {
+        var temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            File.WriteAllBytes(temp, bytes);
+            if (created.HasValue) File.SetCreationTime(temp, created.Value);
+            File.Move(temp, path, overwrite);
+        }
+        finally { File.Delete(temp); }
+    }
+
+    private void Apply(Entry? old, string? slot, string name, byte[]? bytes)
+    {
+        if (indexBytes == null) throw new IOException("缺少有效的 MAINSAVE.sav，无法安全更新游戏索引。");
+        var source = old == null ? null : Path.Combine(Folder, old.Filename);
+        var target = slot == null ? null : Path.Combine(Folder, slot + ".sav");
+        bool same = string.Equals(source, target, StringComparison.OrdinalIgnoreCase);
+        using var guard = new FileStream(Path.Combine(Folder, ".etbsaver.lock"), FileMode.OpenOrCreate,
+            FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose);
+        Verify(Main, indexBytes);
+        if (source != null) Verify(source, old!.Bytes);
+        if (!same && File.Exists(target)) throw new IOException("已有同名同难度的存档，未覆盖。");
+        var updated = new RegistrySave(indexBytes).Change(old?.Slot, slot, name);
+        _ = new RegistrySave(updated);
+
+        string dir = Path.Combine(Backups, $"{DateTime.Now:yyyyMMdd-HHmmss-fff}-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(dir);
+        File.Copy(Main, Path.Combine(dir, "MAINSAVE.sav"));
+        if (source != null) File.Copy(source, Path.Combine(dir, old!.Filename));
+
+        bool wroteSave = false, wroteIndex = false;
+        try
+        {
+            if (target != null)
+            {
+                Replace(target, bytes!, same, old?.Created);
+                wroteSave = true;
+            }
+            Verify(Main, indexBytes);
+            Replace(Main, updated, true);
+            wroteIndex = true;
+            if (source != null && !same)
+            {
+                Verify(source, old!.Bytes);
+                File.Delete(source);
+            }
+            indexBytes = updated;
+        }
+        catch (Exception failure)
+        {
+            try
+            {
+                if (wroteIndex) Replace(Main, indexBytes, true);
+                if (wroteSave)
+                {
+                    if (same) Replace(source!, old!.Bytes, true, old.Created);
+                    else File.Delete(target!);
+                }
+            }
+            catch (Exception rollback)
+            {
+                throw new IOException($"自动恢复失败，请检查备份 {dir}。{rollback.Message}", failure);
+            }
+            throw;
+        }
+    }
+}
